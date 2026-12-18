@@ -4,9 +4,8 @@ from unittest import case
 #[oct] [*5] [bksp] [1->9] [6] [*7] [0->7] [/3] [1]
 initial_commands = ['6','0->7','1']
 commands = ['oct', '*5', 'bksp', '1->9', '6','*7','0->7','/3','1']
-A = 6
-A_star = 5
-to_number = 7
+
+
 def to_num(liste):
     tmp = liste.copy()
     if tmp == []:
@@ -39,7 +38,7 @@ def mul(liste, number):
     listrep = to_list(numeric)
     if len(listrep) > 4:
         return liste
-    return liste
+    return listrep
 
 def div(liste, number):
     tmp = liste.copy()
@@ -55,11 +54,11 @@ def bksp(liste):
     return tmp
 
 def octal(l):
-    num = to_num(l)
-    listrep = to_list(num)
+    octo = oct(to_num(l))
+    listrep = list(octo[octo.index('o')+1:])
     if len(listrep) > 4:
         return l
-    return list(oct(num)[2:])
+    return listrep
 
 def command(command, liste):
     # [oct] [*5] [bksp] [1->9] [6] [*7] [0->7] [/3] [1]
@@ -93,17 +92,20 @@ def command(command, liste):
             return value
     return False
 # #[oct] [*5] [bksp] [1->9] [6] [*7] [0->7] [/3] [1]
-unique_nums = []
-biggest_num = 0
-for command_1 in initial_commands:
-    starting_number = ['0']
-    number = command(command_1, starting_number)
-    for command_2 in commands:
-        number_2 = command(command_2, number)
-        for command_3 in commands:
-            number_3 = command(command_3, number_2)
-            numeric_3 = to_num(number_3)
-            if numeric_3 not in unique_nums:
-                unique_nums.append(numeric_3)
 
-#print(sum(unique_nums))
+
+if __name__ == "__main__":
+    unique_nums = []
+    biggest_num = 0
+    for command_1 in initial_commands:
+        starting_number = ['0']
+        number = command(command_1, starting_number)
+        for command_2 in commands:
+            number_2 = command(command_2, number)
+            for command_3 in commands:
+                number_3 = command(command_3, number_2)
+                numeric_3 = to_num(number_3)
+                if numeric_3 not in unique_nums:
+                    unique_nums.append(numeric_3)
+
+    print(sum(unique_nums))
