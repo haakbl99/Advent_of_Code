@@ -1,17 +1,26 @@
 from cmath import sqrt
 
+
 data = []
-with open("test196", "r") as f:
+with open("data.txt", "r") as f:
     for line in f.readlines():
         data.append(line.strip())
 
 pound_coords = []
-for i in range(len(data)-1):
+for i in range(len(data)):
     for j in range(len(data[i])):
         if data[i][j] == "#":
-            pound_coords.append([i, j])
+            pound_coords.append((i, j))
 
+def add_vects(edge, complement):
+    final = tuple(map(lambda x, y: x + y, edge, complement))
+    return final
 
+def validate(vect):
+    for i in vect:
+        if i < 0:
+            return False
+    return True
 
 '''
 pound_count = 0
@@ -24,55 +33,70 @@ print(pound_count==len(pound_coords))
 ## the pound count is correct
 '''
 1 2 3 4 5
-# . # . # 1
-# . # . # 2
-. # # . . 3
-# # . # # 4
+# . @ . # 1
+# . # . @ 2
+. @ # . . 3
+# # . @ # 4
 # . # . # 5
 '''
-
-vector_dicts = []
-for coord in pound_coords:
-    from_one = []
-    absolutes = []
-    for other_coord in pound_coords:
-        if other_coord == coord:
-            continue
-        y = other_coord[0] - coord[0]
-        x = other_coord[1] - coord[1]
-        from_one.append([y, x])
-        absolutes.append(sqrt(abs(y)**2 + abs(x)**2))
-    dict_entry = {"coord": coord, "from_one": from_one}
-    vector_dicts.append(dict_entry)
-print("calculated vectors!")
 squares = 0
-for point in vector_dicts:
-    x_1 = point["coord"][1]
-    y_1 = point["coord"][0]
-    br_vectors = []
-    eligible_bl = []
-    for vector in point["from_one"]:
-        if vector[0]>0 and vector[1]>0:
-            br_vectors.append(vector)
+for tree in pound_coords:
+    br_trees = []
+    for i in range(tree[0], len(data)):
+        for j in range(tree[1]+1, len(data[i])):
+            if i == tree[0] and j == tree[1]:
+                continue
+            if data[i][j] == "#":
+                br_trees.append([i-tree[0], j-tree[1]])
+    #print("tree ", tree)
+    '''
+    . @ . .
+    . . . @
+    @ . . .
+    . . @ .
+    
+    . # . . .
+    . . . . #
+    . . . . .
+    # . . . .
+    . . . # .
+    
+    . . @ . .
+    . . . . .
+    @ . . . @
+    . . . . .
+    . . @ . .
+    
+    . . . @ .
+    @ . . . .
+    . . . . .
+    . . . . @
+    . @ . . .
+    
+    . . # . . . .
+    . . . . # . .
+    . # . . . . #
+    . . . # . . .
+    # . . . . # .
+    . . # . . . .
+    . . . . # . .
 
-    br_abs = [sqrt(x[0] ** 2 + x[1] ** 2) for x in br_vectors]
-
-    for vector in point["from_one"]:
-        if vector[0]<0 and vector[1]<0 and sqrt(vector[0] ** 2 + vector[1] ** 2) in br_abs:
-            eligible_bl.append((vector, sqrt(vector[0] ** 2 + vector[1] ** 2)))
-    vector_pairs = []
-    for i in range(len(br_abs)):
-        for left in eligible_bl:
-            if br_abs[i] == left[1]:
-                vector_pairs.append((br_vectors[i],left[0]))
-    for pair in vector_pairs:
-        y = pair[0][0] + pair[1][0]
-        x = pair[0][1] + pair[1][1]
-        if x != 0 and y != 0:
-            if data[y_1+y][x_1+x] == "#":
-                squares += 1
-
+    '''
+    for edge in br_trees:
+        complement = edge[::-1]
+        complement[1] *= -1
+        final = add_vects(edge, complement)
+        complement_coord = add_vects(tree, complement)
+        final_coords = add_vects(tree, final)
+        if not validate(complement_coord) or not validate(final_coords):
+            continue
+        try:
+            if data[tree[0]+complement[0]][tree[1]+complement[1]] == "#":
+                if data[tree[0]+final[0]][tree[1]+final[1]] == "#":
+                    squares += 1
+                    print(tree, final_coords)
+        except IndexError:
+            continue
+    #print(tree, squares)
 
 print(squares)
-
-
